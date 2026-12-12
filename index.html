@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>COCOMI3D設計ノート 台帳</title>
+<meta name="description" content="3Dプリンターで作りたい部品を、決めたこと・寸法・試作の記録を残す台帳。仕様書ZIPも作れる（COCOMI WORKS シリーズ）">
+<meta name="theme-color" content="#0a9396">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="COCOMI3D">
+<link rel="stylesheet" href="css/app.css?v=1.0.0">
+<link rel="stylesheet" href="opening.css?v=1.0.0">
+<script src="js/profile.js?v=1.0.0"></script>
+<script src="opening-scene.js?v=1.0.0"></script>
+<script src="opening-audio.js?v=1.0.0"></script>
+<script src="opening.js?v=1.0.0"></script>
+</head>
+<body>
+<script src="js/boot.js?v=1.0.0"></script>
+<main id="app">
+
+<!-- いちらん -->
+<section id="screenHome" class="screen" aria-labelledby="homeTitle">
+  <header class="home-head">
+    <div class="mg-series" aria-label="COCOMI WORKS SERIES">COCOMI WORKS<span class="mg-series-sub">SERIES</span></div>
+    <h1 id="homeTitle">📒 COCOMI3D 台帳</h1>
+    <p class="lead">決めたことを、あとから見返すためのノートです。考えるのは葵ちゃんとお話しして、ここには<b>「決めたこと」</b>が残ります。</p>
+  </header>
+  <div class="filter" id="homeFilter" role="group" aria-label="しぼりこみ">
+    <button type="button" class="fchip" data-filter="all" aria-pressed="true">ぜんぶ</button>
+    <button type="button" class="fchip" data-filter="active" aria-pressed="false">やり取り中</button>
+    <button type="button" class="fchip" data-filter="done" aria-pressed="false">完成</button>
+  </div>
+  <div id="homeInbox" class="card home-inbox" hidden>
+    <button type="button" class="btn big" id="homeInboxBtn">📬 家族からのお届けを見る</button>
+    <p id="homeSyncLine" class="hint" hidden></p>
+  </div>
+  <ul id="noteList" class="plist" aria-label="件のいちらん"></ul>
+  <p id="noteEmpty" class="empty" hidden>まだ何もありません。下の「練習する」か「あたらしい件をつくる」から始めてね。</p>
+  <form id="newNoteForm" class="card new-note" autocomplete="off">
+    <label for="newNoteName" class="lbl">作りたい物の名前</label>
+    <input id="newNoteName" name="name" type="text" maxlength="120" placeholder="例: パンダのふた付きケース">
+    <button type="submit" class="btn primary big" id="btnNewNote">＋ あたらしい件をつくる</button>
+  </form>
+  <div class="card sample-card">
+    <div class="lbl">はじめてなら（おすすめ）</div>
+    <p class="hint">ふたと箱のすき間を測って直すだけの、安全な練習です。合格条件・部品・つなぎ目・第1号の下書きが入ります。</p>
+    <button type="button" class="btn big" id="btnSample">✨ 「ふたがはまる小物ケース」で練習する</button>
+  </div>
+</section>
+
+<!-- この件 -->
+<section id="screenNote" class="screen" hidden aria-label="この件">
+  <header class="note-head">
+    <button type="button" class="btn ghost" id="btnBackHome">‹ いちらん</button>
+    <label for="noteName" class="vh">名前</label>
+    <input id="noteName" type="text" maxlength="120" class="note-name">
+    <span id="noteStatus" class="badge"></span>
+  </header>
+  <nav class="steps" role="tablist" aria-label="この件の中身">
+    <button type="button" role="tab" id="tab-top" data-tab="top" aria-controls="panelTop"><span class="t">まとめ</span></button>
+    <button type="button" role="tab" id="tab-log" data-tab="log" aria-controls="panelLog"><span class="t">いきさつ</span></button>
+    <button type="button" role="tab" id="tab-goal" data-tab="goal" aria-controls="panelGoal"><span class="t">合格条件</span></button>
+    <button type="button" role="tab" id="tab-parts" data-tab="parts" aria-controls="panelParts"><span class="t">部品・つなぎ目</span></button>
+    <button type="button" role="tab" id="tab-dims" data-tab="dims" aria-controls="panelPhotos"><span class="t">寸法</span></button>
+    <button type="button" role="tab" id="tab-checks" data-tab="checks" aria-controls="panelChecks"><span class="t">確かめる</span></button>
+    <button type="button" role="tab" id="tab-trial" data-tab="trial" aria-controls="panelTrial"><span class="t">試作</span></button>
+    <button type="button" role="tab" id="tab-compare" data-tab="compare" aria-controls="panelCompare"><span class="t">比べる</span></button>
+    <button type="button" role="tab" id="tab-calc" data-tab="calc" aria-controls="panelCalc"><span class="t">お試し計算</span></button>
+    <button type="button" role="tab" id="tab-gallery" data-tab="gallery" aria-controls="panelGallery"><span class="t">写真</span></button>
+    <button type="button" role="tab" id="tab-spec" data-tab="spec" aria-controls="panelSpec"><span class="t">仕様書</span></button>
+    <button type="button" role="tab" id="tab-aoi" data-tab="aoi" aria-controls="panelAoi"><span class="t">葵とやりとり</span></button>
+  </nav>
+
+  <div id="panelTop" role="tabpanel" aria-labelledby="tab-top" class="panel"><div id="topHost"></div></div>
+  <div id="panelLog" role="tabpanel" aria-labelledby="tab-log" class="panel" hidden><div id="logHost"></div></div>
+  <div id="panelGoal" role="tabpanel" aria-labelledby="tab-goal" class="panel" hidden>
+    <p class="hint">設計を始める前に「何のために・どう使って・どうなったら合格か」を決めよう。あとで試作を見比べるときの物差しになります。わからない所は空のままでOK（仕様書には「未回答」と出ます）。</p>
+    <div class="card">
+      <label for="gaPurpose" class="lbl">何を作る？（めあて・何のために）</label>
+      <textarea id="gaPurpose" rows="2" maxlength="500" placeholder="例: 小さなネジを入れる、ふた付きの箱"></textarea>
+      <label for="gaUsage" class="lbl mt">使う場面・条件（どこで、どう使う？）</label>
+      <textarea id="gaUsage" rows="2" maxlength="500" placeholder="例: 机の上で使う。ふたは手で押してはめる。熱い所には置かない"></textarea>
+    </div>
+    <h3 class="sec-title">合格の基準（こうなったら合格）</h3>
+    <p class="hint">数字で言えるものは数字で（例: すき間 0.1〜0.3mm）。「どうやって確かめるか」も書くと、試作のとき迷いません。</p>
+    <ol id="gaCriteria" class="crit-list" aria-label="合格の基準"></ol>
+    <button type="button" class="btn" id="gaAddCrit">＋ 基準を足す</button>
+    <p id="gaStatus" class="hint" role="status" aria-live="polite"></p>
+    <div class="row end"><button type="button" class="btn primary" data-goto="top">まとめにもどる</button></div>
+  </div>
+  <div id="panelParts" role="tabpanel" aria-labelledby="tab-parts" class="panel" hidden><div id="partsHost"></div></div>
+  <div id="panelPhotos" role="tabpanel" aria-labelledby="tab-dims" class="panel" hidden>
+    <p class="legend">色の見かた: <span class="tag">変えちゃダメ</span><span class="tag ai">相談すれば変えてOK</span><span class="tag pend">まだ測ってない・未回答</span></p>
+    <div id="dimSummary" class="dim-summary"></div>
+    <h3 class="sec-title">写真に矢印で寸法を書く</h3>
+    <p id="goalNudge" class="notice-line" hidden>先に「<a href="#" data-goto-link="goal">合格条件</a>」を書くと、どこまで測ればいいかが決まります（あとからでもOK）。</p>
+    <div class="row wrap photo-add">
+      <label class="btn primary" for="inCamera">📷 カメラで撮る</label>
+      <input type="file" id="inCamera" accept="image/*" capture="environment" class="vh">
+      <label class="btn" for="inPick">🖼 保存した写真から選ぶ</label>
+      <input type="file" id="inPick" accept="image/*" multiple class="vh">
+    </div>
+    <p class="hint">部品・相手部品・手書きの図・段ボールや粘土の模型の写真に、矢印で寸法を書き込みます。正面・横・上の3方向があると伝わりやすいよ。</p>
+    <ul id="photoList" class="photo-list" aria-label="写真"></ul>
+    <p id="photoEmpty" class="empty" hidden>まだ写真がありません。「カメラで撮る」か「保存した写真から選ぶ」で追加してね。</p>
+    <div class="row end"><button type="button" class="btn primary" data-goto="trial">次へ: 試作の記録 →</button></div>
+  </div>
+  <div id="panelChecks" role="tabpanel" aria-labelledby="tab-checks" class="panel" hidden>
+    <p class="hint">必要なものだけ足してね（全部やらなくてOK）。足したものは仕様書に入ります。</p>
+    <aside class="notice" aria-label="大事な注意">
+      <b>⚠ 大事な注意</b>
+      <ul>
+        <li>「ぶつからない」の確認は、<b>強さの確認ではありません</b>。ぶつからなくても、力がかかれば折れたり割れたりします。</li>
+        <li><b>計算だけでは、安全や長持ちは証明できません</b>。計算は目安。試作して、測って、確かめます。</li>
+      </ul>
+    </aside>
+    <div id="ckList"></div>
+    <h3 class="sec-title">確かめるブロックを足す</h3>
+    <div id="ckAdd" class="row wrap"></div>
+    <div class="card">
+      <div class="lbl">印刷データを書き出す前に（設計部長への決まり）</div>
+      <p class="hint">仕様書には、正面・横・背面・断面の図を出してもらうチェックリストが自動で入ります。</p>
+    </div>
+  </div>
+  <div id="panelTrial" role="tabpanel" aria-labelledby="tab-trial" class="panel" hidden>
+    <div id="trHost"></div>
+  </div>
+  <div id="panelCompare" role="tabpanel" aria-labelledby="tab-compare" class="panel" hidden><div id="cmpHost"></div></div>
+  <div id="panelCalc" role="tabpanel" aria-labelledby="tab-calc" class="panel" hidden>
+    <div id="calcHost"></div>
+  </div>
+
+  <div id="panelSpec" role="tabpanel" aria-labelledby="tab-spec" class="panel" hidden>
+    <p class="hint">設計部長に渡す仕様書です。下の仕様書（spec.md）と、機械用の spec.json、元の写真と矢印入りの写真を1つのZIPにまとめます。</p>
+    <div class="row wrap">
+      <button type="button" class="btn primary big" id="btnZip">📦 仕様書ZIPを保存する</button>
+      <button type="button" class="btn big" id="btnShare" hidden>📤 ZIPを共有する（LINE・メールなど）</button>
+      <button type="button" class="btn" id="btnCopyMd">📋 仕様書の文だけコピー</button>
+    </div>
+    <div class="field" id="specPrintWrap" hidden>
+      <label for="specPrint" class="lbl">ZIPに入れる試作の記録</label>
+      <select id="specPrint"></select>
+      <p class="hint">「第2号まで」を選ぶと、第3号以降を除いたZIPになります（号ごとに保管したいとき）。名前に号が入ります。</p>
+    </div>
+    <p id="specStatus" class="status" role="status" aria-live="polite"></p>
+    <pre id="specPreview" class="spec-preview" tabindex="0" aria-label="仕様書のプレビュー"></pre>
+  </div>
+  <div id="panelGallery" role="tabpanel" aria-labelledby="tab-gallery" class="panel" hidden><div id="galHost"></div></div>
+  <div id="panelAoi" role="tabpanel" aria-labelledby="tab-aoi" class="panel" hidden><div id="aoiHost"></div></div>
+
+  <div class="danger-zone"><button type="button" class="btn danger" id="btnDeleteNote">🗑 この件を削除する</button></div>
+</section>
+
+<!-- せってい -->
+<section id="screenInbox" class="screen" hidden aria-labelledby="inboxTitle">
+  <h1 id="inboxTitle" class="page-title">📬 家族からのお届け</h1>
+  <p class="family-notice" id="familyNoticeInbox">👨‍👩‍👧 <b>COCOMIファミリーへ：最初に読んでね</b><br>書くのは <code>inbox/</code> の中だけ。台帳の本体 <code>notes/data.json</code> は変えないでね。お届けを台帳に入れるかは、アキヤがこのアプリで決めます。<br>説明書: <a href="https://github.com/akiyamanx/cocomi-3d-notes-data/blob/main/docs/family-guide.md" target="_blank" rel="noopener noreferrer">家族へのお届けの書き方（family-guide）</a></p>
+  <p class="hint">COCOMI 家族（🌸ここちゃん・🌙澪ちゃん・🔮クロちゃん・🌟きみちゃん・🦋葵）が GitHub の置き場に入れた「決めたこと」です。だれから来たかを見て、中身を読んで、よければ台帳に入れてね。入れるまでは台帳は変わりません。同じお届けは二度入りません。</p>
+  <p id="inboxStatus" class="status" role="status" aria-live="polite"></p>
+  <div class="row wrap">
+    <button type="button" class="btn" id="btnInboxReload">🔄 お届けをもう一度確かめる</button>
+    <button type="button" class="btn primary" id="btnInboxAll" hidden>✅ ぜんぶ台帳に入れる</button>
+  </div>
+  <ul id="inboxList" class="inbox-list" aria-label="お届けのいちらん"></ul>
+  <p id="inboxEmpty" class="empty" hidden>新しいお届けはありません。</p>
+</section>
+
+<section id="screenSettings" class="screen" hidden aria-labelledby="setTitle">
+  <h1 id="setTitle" class="page-title">⚙️ せってい</h1>
+  <div class="card" id="syncCard">
+    <h2 class="card-title">☁️ GitHubに保存（スマホと Surface で同じ台帳）</h2>
+    <p class="hint">台帳を、アキヤだけが見られる非公開の置き場（GitHub）に置きます。この端末の中の台帳は、ネットがないときの控えとしてそのまま使えます。写真は送りません（写真はこの端末だけ）。</p>
+    <p class="family-notice" id="familyNotice">👨‍👩‍👧 <b>COCOMIファミリーへ：最初に読んでね</b><br>書くのは <code>inbox/</code> の中だけ。台帳の本体 <code>notes/data.json</code> は変えないでね。お届けを台帳に入れるかは、アキヤがこのアプリで決めます。<br>説明書: <a href="https://github.com/akiyamanx/cocomi-3d-notes-data/blob/main/docs/family-guide.md" target="_blank" rel="noopener noreferrer">家族へのお届けの書き方（family-guide）</a></p>
+    <p id="ghStatus" class="status" role="status" aria-live="polite"></p>
+    <div class="row wrap">
+      <button type="button" class="btn primary" id="btnGhPush">⬆️ GitHubに保存</button>
+      <button type="button" class="btn" id="btnGhPull">⬇️ GitHubから読み込む</button>
+      <button type="button" class="btn" id="btnGhInbox">📬 家族からのお届けを見る</button>
+    </div>
+    <label class="row ghauto"><input type="checkbox" id="ghAuto" checked> 自動で同期する（開いたとき・直して少したったとき）</label>
+    <details class="ghsetup" id="ghSetup">
+      <summary>🔑 置き場と合鍵（はじめに1回だけ）</summary>
+      <div class="field"><label class="lbl" for="ghRepo">置き場（持ち主/リポジトリ名）</label>
+        <input id="ghRepo" type="text" maxlength="140" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
+      <div class="field"><label class="lbl" for="ghToken">合鍵（GitHub のトークン）</label>
+        <p id="ghTokenState" class="hint"></p>
+        <input id="ghToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true">
+        <label class="row small"><input type="checkbox" id="ghTokenShow"> 入れた文字を見る（まわりに人がいないときだけ）</label></div>
+      <div class="row wrap">
+        <button type="button" class="btn primary" id="btnGhConnect">🔑 合鍵を保存してつなぐ</button>
+        <button type="button" class="btn ghost danger" id="btnGhForget">🗑 合鍵を消す</button>
+      </div>
+      <ul class="hint ghnotes">
+        <li>合鍵は、この端末のブラウザの中（localStorage）にだけ保存します。画面では伏せ字にし、記録・URL・GitHubの中には書きません。</li>
+        <li>合鍵は「cocomi-3d-notes-data だけ・Contents の読む/書く だけ・期限つき（1年くらい）」で作ってね。作り方: <a href="https://github.com/akiyamanx/cocomi-3d-note/blob/main/docs/token-guide.md" target="_blank" rel="noopener noreferrer">合鍵の作り方（かんたん手順）</a></li>
+        <li>はじめてつなぐときは、送る前に端末の台帳の控えを自動で残します（ファイル＋この端末）。</li>
+        <li>スマホをなくしたら、GitHub でその合鍵を消してね（手順は上の作り方の最後）。</li>
+      </ul>
+      <div class="row wrap">
+        <button type="button" class="btn ghost" id="btnGhPreBackup" hidden>🗂 つなぐ前の控えを保存</button>
+        <button type="button" class="btn ghost" id="btnGhCopies" hidden>🗂 ぶつかった時の控えを保存</button>
+      </div>
+    </details>
+  </div>
+  <div class="card">
+    <h2 class="card-title">📖 考え方の説明</h2>
+    <p class="hint">葵ちゃんは、作業の最初にこれを読みます。</p>
+    <ol class="rules">
+      <li><b>合格条件が先。</b>設計の前に「何ができたら合格か」と測り方を決める。</li>
+      <li><b>寸法には出どころを付ける。</b>実測／メーカー資料／仮定／計算。</li>
+      <li><b>変えてよさを分ける。</b>変えちゃダメ（理由つき）／相談すれば変えてOK／まだ測ってない。</li>
+      <li><b>未回答はおまかせではない。</b>決まっていない所は勝手に決めず、作る前に聞く。</li>
+      <li><b>ぶつからない確認は、強さの確認ではない。</b>計算だけでは、安全や長持ちは証明できない。</li>
+      <li><b>1号 → 測る → 直す → 2号。</b>前の号は上書きしない。1回に変えるのは1〜2か所。</li>
+    </ol>
+  </div>
+  <div class="card" id="soundCard">
+    <h2 class="card-title">🔊 はじめの音（オープニング）</h2>
+    <p class="hint">アプリを開くと、COCOMI のオープニングが出ます。音はタップしてから鳴ります（スマホのきまりで、勝手には鳴らせません）。iPhone はマナーモード（消音スイッチ）だと音が出ないことがあります。</p>
+    <div class="row wrap">
+      <button type="button" class="btn" id="btnOpSound" aria-pressed="true">🔊 音あり</button>
+      <button type="button" class="btn ghost" id="btnOpReplay">▶ オープニングをもう一度見る</button>
+    </div>
+    <p class="hint" id="opSoundText"></p>
+  </div>
+  <div class="card tools" id="homeTools">
+    <h2 class="card-title">💾 バックアップ</h2>
+    <p class="hint">データはこの端末の中だけに保存されます。機種変更や念のための控えに、バックアップを保存しておいてね。</p>
+    <div class="row wrap">
+      <button type="button" class="btn" id="btnBackup">💾 全部をバックアップに保存</button>
+      <label class="btn" for="inRestore">📂 バックアップファイルを読み込む</label>
+      <input type="file" id="inRestore" accept=".json,application/json" class="vh">
+    </div>
+    <div id="migWrap" hidden>
+      <p class="hint" id="migText"></p>
+      <button type="button" class="btn" id="btnMigBackup">🗂 v0.4.0 にする前の控えを保存</button>
+    </div>
+    <div id="homeInstall" class="install">
+      <button type="button" class="btn" id="homeInstallBtn">📲 ホーム画面に追加</button>
+      <p class="hint" id="homeInstallGuide" hidden>iPhone: Safariの共有ボタン（□↑）→「ホーム画面に追加」。Android: Chromeの︙メニュー →「アプリをインストール」または「ホーム画面に追加」。</p>
+    </div>
+    <p class="ver" id="verText"></p>
+  </div>
+</section>
+
+<!-- 写真に寸法を書き込む -->
+<section id="screenEditor" class="editor" hidden aria-label="写真に寸法を書き込む">
+  <header class="ed-head">
+    <button type="button" class="btn ghost" id="edBack">← 寸法にもどる</button>
+    <label for="edLabel" class="vh">写真の種類</label>
+    <select id="edLabel"></select>
+  </header>
+  <div id="edWrap" class="ed-wrap">
+    <canvas id="edCanvas" aria-label="写真。矢印を引くモードで、寸法の始まりから終わりまで指でなぞってください"></canvas>
+    <p id="edHint" class="ed-hint"></p>
+  </div>
+  <div class="ed-tools" role="toolbar" aria-label="書き込みの道具">
+    <div class="seg" role="radiogroup" aria-label="モード">
+      <button type="button" role="radio" id="edModeDraw" data-mode="draw">↔ 矢印を引く</button>
+      <button type="button" role="radio" id="edModePan" data-mode="pan">✋ 動かす・拡大</button>
+      <button type="button" role="radio" id="edModePin" data-mode="pin">📍 ピン・枠</button>
+    </div>
+    <div class="zoom">
+      <button type="button" class="btn sq" id="edZoomOut" aria-label="縮小">－</button>
+      <button type="button" class="btn sq" id="edZoomIn" aria-label="拡大">＋</button>
+      <button type="button" class="btn" id="edFit">全体を表示</button>
+    </div>
+  </div>
+  <div id="edPinTools" class="ed-pin" hidden>
+    <div class="chips" role="group" aria-label="置くもの">
+      <button type="button" class="chip" id="edShape_point" aria-pressed="true">📍 ピン（点）</button>
+      <button type="button" class="chip" id="edShape_circle" aria-pressed="false">⭕ まる</button>
+      <button type="button" class="chip" id="edShape_rect" aria-pressed="false">▭ しかく</button>
+    </div>
+    <div id="markPanel" class="mark-panel" hidden aria-label="選んだピン・枠を直す"></div>
+  </div>
+  <div id="dimSheet" class="dim-panel" role="group" aria-labelledby="dsTitle" hidden>
+    <form id="dimForm" autocomplete="off" novalidate>
+      <h3 id="dsTitle" class="dp-title">寸法</h3>
+      <div class="dp-row">
+        <label for="dsValue" class="vh">長さ（mm）</label>
+        <input id="dsValue" type="text" inputmode="decimal" placeholder="例: 12.5" maxlength="10" aria-describedby="dsErr">
+        <span class="unit">mm</span>
+        <button type="submit" class="btn primary" id="dsSave">決定</button>
+        <button type="button" class="btn danger" id="dsDelete" aria-label="この矢印を消す">🗑 消す</button>
+      </div>
+      <p id="dsErr" class="err" role="alert"></p>
+      <details id="dsMore" class="ds-more">
+        <summary>くわしい項目（どこを測った？・メモなど）</summary>
+        <fieldset class="field"><legend class="lbl">どこを測った？</legend><div id="dsKinds" class="choices small"></div></fieldset>
+        <fieldset class="field"><legend class="lbl">この数字の出どころは？</legend>
+          <div class="choices small" id="dsSource">
+            <label class="opt"><input type="radio" name="source" value="measured"> 実測（自分で測った）</label>
+            <label class="opt"><input type="radio" name="source" value="maker"> メーカー資料（説明書の値）</label>
+            <label class="opt"><input type="radio" name="source" value="assumed"> 仮定（とりあえずの数字）</label>
+            <label class="opt"><input type="radio" name="source" value="calc"> 計算（計算で出した）</label>
+          </div>
+          <p class="hint">選ばないと、仕様書には「未回答」と出ます。</p>
+        </fieldset>
+        <fieldset class="field"><legend class="lbl">この数字は変えてもいい？</legend>
+          <div class="choices small" id="dsFlex">
+            <label class="opt"><input type="radio" name="flex" value="fixed"> 🔴 変えちゃダメ</label>
+            <label class="opt"><input type="radio" name="flex" value="ask"> 🔵 相談すれば変えてOK</label>
+            <label class="opt"><input type="radio" name="flex" value="unmeasured"> 🟣 まだ測ってない</label>
+          </div>
+          <p class="hint">選ばないと、仕様書には「未回答」と出ます（おまかせにはなりません）。</p>
+        </fieldset>
+        <div class="field" id="dsReasonWrap"><label for="dsReason" class="lbl">なぜこの寸法を守る？</label><select id="dsReason"></select>
+          <p class="hint">理由があると、設計部長が「変えてよい寸法」を見分けられます。</p></div>
+        <div class="field" id="dsToolWrap"><label for="dsTool" class="lbl">測った道具</label><select id="dsTool"></select></div>
+        <div class="field"><label for="dsSpread" class="lbl">3回測った差（わかれば）</label>
+          <div class="row"><input id="dsSpread" type="text" inputmode="decimal" placeholder="例: 0.05" maxlength="8"><span class="unit">mm</span></div>
+          <p id="dsSpreadErr" class="err" role="alert"></p>
+          <p class="hint">同じ所を3回測って、いちばん大きい値と小さい値の差。</p></div>
+        <div class="field"><label for="dsMemo" class="lbl">メモ</label><textarea id="dsMemo" rows="2" maxlength="500" placeholder="例: サーボの取付穴の中心から中心"></textarea></div>
+      </details>
+    </form>
+  </div>
+  <div id="edDimList" class="ed-dims" aria-label="この写真の寸法"></div>
+</section>
+
+<!-- 寸法の入力（v0.6.2: 写真の下に出る小さな欄。写真をかくす全画面のシートはやめた） -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</main>
+<nav id="bottomNav" class="bnav" aria-label="メニュー">
+  <div>
+    <button type="button" id="navList" data-nav="list"><span aria-hidden="true">📋</span>いちらん</button>
+    <button type="button" id="navProj" data-nav="proj"><span aria-hidden="true">📒</span>この件</button>
+    <button type="button" id="navPhotos" data-nav="photos"><span aria-hidden="true">📷</span>写真</button>
+    <button type="button" id="navSet" data-nav="set"><span aria-hidden="true">⚙️</span>せってい</button>
+  </div>
+</nav>
+<script src="vendor/jszip.min.js?v=3.10.2"></script>
+<script src="js/sources.js?v=1.0.0"></script>
+<script src="js/calc.js?v=1.0.0"></script>
+<script src="js/model.js?v=1.0.0"></script>
+<script src="js/trial.js?v=1.0.0"></script>
+<script src="js/wizard.js?v=1.0.0"></script>
+<script src="js/ledger.js?v=1.0.0"></script>
+<script src="js/spec.js?v=1.0.0"></script>
+<script src="js/zipper.js?v=1.0.0"></script>
+<script src="js/db.js?v=1.0.0"></script>
+<script src="js/draw.js?v=1.0.0"></script>
+<script src="js/editor.js?v=1.0.0"></script>
+<script src="js/calcview.js?v=1.0.0"></script>
+<script src="js/goalview.js?v=1.0.0"></script>
+<script src="js/trialview.js?v=1.0.0"></script>
+<script src="js/ledgerview.js?v=1.0.0"></script>
+<script src="js/artview.js?v=1.0.0"></script>
+<script src="js/ghsync.js?v=1.0.0"></script>
+<script src="js/syncview.js?v=1.0.0"></script>
+<script src="js/app.js?v=1.0.0"></script>
+</body>
+</html>
