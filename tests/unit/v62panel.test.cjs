@@ -52,8 +52,8 @@ test('選びを外す道: 何もない所・短いなぞり・ピンのモード
 test('指の位置は、枠の大きさが変わった直後でも内部の座標にそろえる', () => {
   assert.match(ed, /var kx = r\.width > 0 && S\.w \? S\.w \/ r\.width : 1/);
 });
-test('版は v1.0.0', () => {
-  assert.match(read('sw.js'), /const VERSION = 'v1\.0\.0'/);
-  assert.match(read('js/profile.js'), /var VERSION = 'v1\.0\.0'/);
-  assert.match(html, /app\.js\?v=1\.0\.0/);
+test('版は v1.1.0', () => {
+  assert.match(read('sw.js'), /const VERSION = 'v1\.1\.0'/);
+  assert.match(read('js/profile.js'), /var VERSION = 'v1\.1\.0'/);
+  assert.match(html, /app\.js\?v=1\.1\.0/);
 });

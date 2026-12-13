@@ -1,0 +1,12 @@
+diff a/js/app.js b/js/app.js	(rejected hunks)
+@@ -6,8 +6,8 @@
+   var Z = window.C3DZipper, DB = window.C3DDB, DR = window.C3DDraw, ED = window.C3DEditor, ART = window.C3DArtView;
+   var C = window.C3DCalc, CV = window.C3DCalcView, T = window.C3DTrial, GV = window.C3DGoalView, TV = window.C3DTrialView;
+   var L = window.C3DLedger, LV = window.C3DLedgerView;
+-  var TABS = ['top', 'log', 'goal', 'parts', 'dims', 'checks', 'trial', 'compare', 'calc', 'gallery', 'spec', 'aoi'];
+-  var PANELS = { top: 'panelTop', log: 'panelLog', goal: 'panelGoal', parts: 'panelParts', dims: 'panelPhotos', checks: 'panelChecks', trial: 'panelTrial', compare: 'panelCompare', calc: 'panelCalc', gallery: 'panelGallery', spec: 'panelSpec', aoi: 'panelAoi' };
++  var TABS = ['top', 'log', 'goal', 'parts', 'dims', 'checks', 'trial', 'compare', 'calc', 'gallery', 'model3d', 'spec', 'aoi'];
++  var PANELS = { top: 'panelTop', log: 'panelLog', goal: 'panelGoal', parts: 'panelParts', dims: 'panelPhotos', checks: 'panelChecks', trial: 'panelTrial', compare: 'panelCompare', calc: 'panelCalc', gallery: 'panelGallery', model3d: 'panelModel3d', spec: 'panelSpec', aoi: 'panelAoi' };
+   var OLD_TABS = { photos: 'dims', wizard: 'top' };   // 古いブックマーク（v0.3.0 までのタブ名）
+   var MAX_SIDE = 1600, JPEG_Q = 0.82;   // 写真は長いほう1600px・約0.3MBに小さくして保存（アキヤさんと決めた）
+   var MIG_KEY = 'c3d.migbackup.v3' + ((window.C3DProfile && window.C3DProfile.staging) ? '_stg' : '');

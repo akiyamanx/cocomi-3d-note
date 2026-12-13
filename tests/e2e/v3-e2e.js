@@ -61,7 +61,7 @@ const V2_NOTE = {
   await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dl });
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
   await page.goto(BASE + '?noopening=1', { waitUntil: 'networkidle0' });
-  ok((await page.title()).length > 0 && (await page.$eval('#verText', (e) => e.textContent)).includes('v1.0.0'), '画面の版が v1.0.0');
+  ok((await page.title()).length > 0 && (await page.$eval('#verText', (e) => e.textContent)).includes('v1.1.0'), '画面の版が v1.1.0');
 
   // 1) サンプルノート → 合格条件
   await shot(page, 'v3-00-home');

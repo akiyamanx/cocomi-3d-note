@@ -32,7 +32,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(sw && new URL(sw).pathname === '/cocomi-3d-note/', 'SWの範囲はこのアプリのフォルダだけ: ' + sw);
   const caches = await page.evaluate(async () => (await window.caches.keys()));
   ok(caches.length > 0 && caches.every((k) => k.indexOf('c3dnote-v') === 0), 'キャッシュ名は c3dnote-v で始まる自分のだけ: ' + caches.join(','));
-  ok(caches.length === 1 && caches[0] === 'c3dnote-v1.0.0', 'キャッシュ名が新しい版（v1.0.0）になり、古いキャッシュは残らない: ' + caches.join(','));
+  ok(caches.length === 1 && caches[0] === 'c3dnote-v1.1.0', 'キャッシュ名が新しい版（v1.1.0）になり、古いキャッシュは残らない: ' + caches.join(','));
   const cachedJs = await page.evaluate(async () => { const c = await window.caches.open((await window.caches.keys())[0]); return (await c.keys()).map((r) => new URL(r.url).pathname.split('/').pop()); });
   ok(['calc.js', 'sources.js', 'calcview.js', 'trial.js', 'goalview.js', 'trialview.js'].every((f) => cachedJs.includes(f)), '計算まわりのファイルも控えに入っている');
   const cdp = await page.target().createCDPSession();

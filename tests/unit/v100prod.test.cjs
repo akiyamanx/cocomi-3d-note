@@ -1,4 +1,4 @@
-// 単体テスト v1.0.0（本番）: 本番の設定・PWA（manifest・アイコン・サービスワーカー）・お試し版と重ならないこと
+// 単体テスト v1.0.0〜（本番。v1.1.0 で版の期待値を更新）: 本番の設定・PWA（manifest・アイコン・サービスワーカー）・お試し版と重ならないこと
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
@@ -7,11 +7,11 @@ const path = require('path');
 const root = path.join(__dirname, '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
-test('本番の設定: v1.0.0・DB名 Cocomi3DNoteDB・お試しの印なし（URLがどうでも同じ）', () => {
+test('本番の設定: v1.1.0・DB名 Cocomi3DNoteDB・お試しの印なし（URLがどうでも同じ）', () => {
   const vm = require('vm'); const ctx = { window: {}, location: { pathname: '/cocomi-3d-note-staging/' } }; ctx.window = ctx; vm.createContext(ctx);
   vm.runInContext(read('js/profile.js'), ctx);
   const P = ctx.C3DProfile;
-  assert.strictEqual(P.version, 'v1.0.0'); assert.strictEqual(P.dbName, 'Cocomi3DNoteDB'); assert.strictEqual(P.staging, false);
+  assert.strictEqual(P.version, 'v1.1.0'); assert.strictEqual(P.dbName, 'Cocomi3DNoteDB'); assert.strictEqual(P.staging, false);
   assert.strictEqual(P.appName, 'COCOMI3D設計ノート'); assert.strictEqual(P.shortName, 'COCOMI3D');
   assert.ok(Object.isFrozen(P));
 });
@@ -52,9 +52,9 @@ test('アイコンに「お試し」の帯がない（下のはしが橙では�
   const s = read('tools/make-icons.js');
   assert.ok(!/c2410c|staging|stg/.test(s));
 });
-test('サービスワーカー: c3dnote-v1.0.0・自分の c3dnote-v だけ消す・GitHub と Authorization は控えない', () => {
+test('サービスワーカー: c3dnote-v1.1.0・自分の c3dnote-v だけ消す・GitHub と Authorization は控えない', () => {
   const sw = read('sw.js');
-  assert.match(sw, /const VERSION = 'v1\.0\.0'/); assert.match(sw, /const CACHE_NAME = 'c3dnote-' \+ VERSION;/);
+  assert.match(sw, /const VERSION = 'v1\.1\.0'/); assert.match(sw, /const CACHE_NAME = 'c3dnote-' \+ VERSION;/);
   assert.match(sw, /function ownCache\(name\) \{ return name\.indexOf\('c3dnote-v'\) === 0; \}/);
   assert.ok(!/IS_STAGING|c3dnote-stg/.test(sw.replace(/\/\/.*$/gm, '')), 'コードに stg の分岐がない');
   assert.match(sw, /url\.origin !== self\.location\.origin\) return false/);
@@ -70,7 +70,7 @@ test('SW の控え（ASSETS）の実ファイルがぜんぶある', () => {
 });
 test('index.html が読む script は、SW の控えにも入っている', () => {
   const html = read('index.html'), sw = read('sw.js');
-  for (const m of html.matchAll(/<script src="([^"?]+)\?v=1\.0\.0"/g)) assert.ok(sw.includes("'./" + m[1] + "'"), m[1]);
+  for (const m of html.matchAll(/<script src="([^"?]+)\?v=1\.1\.0"/g)) assert.ok(sw.includes("'./" + m[1] + "'"), m[1]);
 });
 test('合鍵・トークンらしい文字列がソースに入っていない', () => {
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === 'node_modules' || e.name === '.git' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);

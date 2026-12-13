@@ -7,6 +7,14 @@ COCOMI WORKS シリーズ。3Dプリンター（Bambu Lab P2S）で作りたい�
 - お試し版（別のアプリ・別のデータ。新しい機能の試し場）: https://akiyamanx.github.io/cocomi-3d-note-staging/ 。本番とは DB 名・保存キー・キャッシュ名が重ならず、データは共有しません
 - v1.0.0 は、お試し版 v0.6.2 で確かめた中身を、まっさらな履歴で本番にしたものです（お試し版の履歴は混ぜていません）。変えたのは本番の設定だけ: 版の表示、お試しの帯とアイコンの帯をなくした、`manifest`（`/cocomi-3d-note/`）、サービスワーカーのキャッシュ名 `c3dnote-v1.0.0`、DB 名 `Cocomi3DNoteDB`
 
+## 使い方（v1.1.0・🧊 3Dモデル・完成イメージ・できた現物／写真も GitHub に保存）
+- ノートの「🧊 3D・完成」の欄で、.glb / .stl の3Dを追加して、指でぐるぐる回して見られる（正面／上から／ななめ／リセット・線だけ表示・床の目盛り・大きさ（mm）の自動表示）。「🧪 お試し3Dを見てみる」で練習用のサイコロも見られる。
+- 同じ欄に「✨ 完成イメージ」（view: render）と「📷 できた現物」（view: actual）の写真を追加できる（タップで大きく・ひとことメモ・削除）。
+- 「⬆️ GitHubに保存」で、まだ置き場にない3Dを models/<noteId>/ に、写真の本体を images/<noteId>/<photoId>.<jpg|png|webp> に送る（1MB超の取り出しは Git Blob API）。別の端末（Surface など）では、つないだあとに写真と3Dを取ってきて端末に控える。
+- アプリで消しても、台帳リポのファイルは消さない。3Dの中身は notes/data.json に入れない（端末は IndexedDB の modelBlobs、DB は v2）。
+- three.js r187 は vendor/three/three-viewer.min.js に必要な分だけ同梱（CDN なし・3Dの欄を開いたときだけ読む）。作り直し: tools/build-three.sh。テスト用の3D: tools/make-test-models.cjs。
+- 本番の保存場所 Cocomi3DNoteDB は v1→v2 で modelBlobs を足すだけ（今あるノート・写真はそのまま。tests/e2e/v110-upgrade-e2e.js で確認）。
+
 ## 使い方（v0.6.2・矢印の端をつまんで直す／寸法の入力は写真の下の小さな欄）
 実機で試した声（「ピンと同じ下パネル式」）をもとに、寸法の矢印まわりを直しました。
 - **矢印の端をつまんで動かす**: 矢印を描いたあと・さわって選んだあとは、選ばれたまま、両はしに細い輪（つかみ）が出る。はしをなぞると矢印がその場で動き、指を離すと保存される（写真の外には出ない）。輪の見た目は細いが、つかめる範囲は見えない当たり判定で広い（中心から約30画面画素）。消して描き直さなくてよい
@@ -89,7 +97,7 @@ COCOMI家族のみんな（🌸ここちゃん・🌙澪ちゃん・🔮クロ�
 ## 作り
 - 静的PWA（GitHub Pages）。外部CDNなし。JSZip 3.10.2 は `vendor/` に同梱（MIT/GPLv3 デュアル、`vendor/JSZIP-LICENSE.md`）
 - オープニングは COCOMI CORE（現調図・部品計算・業務Proと同じ）。`?noopening=1` で飛ばせます（テスト用）
-- サービスワーカーの範囲は `/cocomi-3d-note/` だけ。キャッシュ名は `c3dnote-v1.0.0`（消すのは `c3dnote-v` で始まる古い自分のキャッシュだけ。お試し版の `c3dnote-stg-` や他アプリのキャッシュには触らない。他アプリのキャッシュには触らない。GitHub への通信と Authorization つきの通信は控えない）
+- サービスワーカーの範囲は `/cocomi-3d-note/` だけ。キャッシュ名は `c3dnote-v1.1.0`（消すのは `c3dnote-v` で始まる古い自分のキャッシュだけ。お試し版の `c3dnote-stg-` や他アプリのキャッシュには触らない。他アプリのキャッシュには触らない。GitHub への通信と Authorization つきの通信は控えない）
 - 通信先は同じサイトと `https://api.github.com` だけ（CSP の connect-src）
 - 計算は `js/calc.js`（画面なし・単体テスト付き）、画面は `js/calcview.js`、出典の一覧は `js/sources.js`（調査 `cocomi-3d-note-knowledge` の S01〜）
 - 仕様書（spec.md / spec.json）は schema 4（台帳: `status` / `essentials` / `parts` / `joints` / `look` / `next` / `open` / `decisions` を追加。答えていない古い質問は出さない）。schema 3 の説明（合格条件 `brief`・寸法の `source`/`flex`・`checks`・`trials`・`comparison`・`designer_checklist`・`unanswered` を追加。2までの項目はそのまま。`dimensions[].priority` は must/ai に加えて pending（まだ測ってない・未回答）が入ることがある）。schema 2 の説明: 1の項目はそのまま、`calculations` / `materials_reference` / `references` / 注意の `basis`（出典あり・推測・経験則）などを足しただけ
@@ -106,6 +114,9 @@ NODE_PATH=<node_modules> BASE=... node tests/e2e/upgrade-e2e.js   # 古い形（
 NODE_PATH=<node_modules> BASE=... node tests/e2e/v3-e2e.js [スクショ先]   # v0.3.0: 合格条件〜試作記録〜号ごとのZIP・古い形(schema 2)の移行
 NODE_PATH=<node_modules> BASE=... node tests/e2e/v41-e2e.js [スクショ先]   # v0.4.1: はじめの画面・音・スキップ
 NODE_PATH=<node_modules> BASE=... node tests/e2e/v5-e2e.js [スクショ先]    # v0.5.1: GitHub同期（にせのGitHub）: つなぐ・合わせる・お届け・ぶつかり・合鍵を消す
+NODE_PATH=<node_modules> BASE=... node tests/e2e/v7-e2e.js [スクショ先]    # v1.1.0: 3D（.stl/.glb を WebGL で）・寸法・視点・線だけ・完成イメージ/現物の写真・にせのGitHubで3Dの保存と取り出し（1MB超はBlob API）
+NODE_PATH=<node_modules> BASE=... node tests/e2e/v71-e2e.js            # v1.1.0: 写真の本体を images/<noteId>/ へ・別の端末で取ってきて控える（にせのGitHub）
+NODE_PATH=<node_modules> BASE=... node tests/e2e/v110-upgrade-e2e.js   # v1.1.0: 本番の保存場所 v1→v2（ノート・写真が欠けない）
 NODE_PATH=<node_modules> BASE=... node tests/e2e/v62-e2e.js [スクショ先]   # v0.6.2: 矢印の端をつまむ・寸法の入力（下の小さな欄）・PC幅とスマホ幅390
 NODE_PATH=<node_modules> BASE=... node tests/e2e/v6-e2e.js [スクショ先]    # v0.6.0: 向き・真似・つくり方・質感・ピン／まる／しかく（PC幅とスマホ幅390）
 NODE_PATH=<node_modules> BASE=... node tests/e2e/v4-e2e.js [スクショ先]   # v0.4.0: 台帳（いちらん〜取り込み文〜せってい）とスマホ幅のスクショ

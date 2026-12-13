@@ -264,7 +264,7 @@ async function noOverflow(page, label) {
 
   // 10) サービスワーカー: 自分のキャッシュだけ
   const caches = await phone.page.evaluate(async () => { await navigator.serviceWorker.ready; await new Promise((r) => setTimeout(r, 800)); return caches.keys(); });
-  ok(caches.every((c) => c.indexOf('c3dnote-v') === 0) && caches.includes('c3dnote-v1.0.0'), 'キャッシュは c3dnote-v1.0.0（自分のだけ）: ' + caches.join(','));
+  ok(caches.every((c) => c.indexOf('c3dnote-v') === 0) && caches.includes('c3dnote-v1.1.0'), 'キャッシュは c3dnote-v1.1.0（自分のだけ）: ' + caches.join(','));
 
   const errs = phone.errors.concat(pc.errors);
   ok(errs.length === 0, 'ページのエラーなし' + (errs.length ? ': ' + errs.join(' | ') : ''));

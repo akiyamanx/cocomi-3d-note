@@ -3,7 +3,7 @@
 // DB名・保存キー・キャッシュ名は、お試し版と重ならない固定の名前にしてある（データは完全に別）。
 'use strict';
 (function (root) {
-  var VERSION = 'v1.0.0';
+  var VERSION = 'v1.1.0';
   root.C3DProfile = Object.freeze({
     staging: false,
     version: VERSION,
